@@ -1,12 +1,12 @@
 # 📇 Agenda de Contatos em Java
 
-> Uma aplicação de console em Java para gerenciamento de contatos, desenvolvida passo a passo para demonstrar a evolução do uso de variáveis simples a estruturas de dados dinâmicas, arquitetura em camadas, padrão MVC (Model-View-Controller), persistência em arquivos de texto, orientação a objetos e integração com interface gráfica nativa.
+> Uma aplicação de console em Java para gerenciamento de contatos, desenvolvida passo a passo para demonstrar a evolução do uso de variáveis simples a estruturas de dados dinâmicas, arquitetura em camadas, padrão MVC (Model-View-Controller), persistência em arquivos de texto, orientação a objetos, integração com banco de dados relacional (MySQL via JDBC) e interface gráfica nativa.
 
 ---
 
 ## 📌 Sobre o Projeto
 
-Este projeto tem como objetivo demonstrar a evolução de um sistema CRUD (*Create, Read, Update, Delete*) básico feito em terminal no ecossistema Java. Acompanhando o histórico de versões, é possível observar melhorias graduais em **arquitetura de dados**, **otimização de memória**, **decomposição em classes**, **padrão MVC**, **persistência de dados**, **orientação a objetos** e **usabilidade**.
+Este projeto tem como objetivo demonstrar a evolução de um sistema CRUD (*Create, Read, Update, Delete*) básico feito em terminal no ecossistema Java. Acompanhando o histórico de versões, é possível observar melhorias graduais em **arquitetura de dados**, **otimização de memória**, **decomposição em classes**, **padrão MVC**, **persistência de dados (Arquivos e MySQL/JDBC)**, **orientação a objetos** e **usabilidade**.
 
 ---
 
@@ -217,36 +217,47 @@ A versão **5.0.0** representa a maturação arquitetural completa da aplicaçã
 A versão **5.1.0** traz melhorias refinadas na organização do fluxo de interface e na experiência de apresentação de informações do sistema:
 
 - **Novidades e Refatorações da Versão 5.1.0:**
-  - 🖥️ **Centralização do Ciclo de Execução no `AgendaView`:** Introdução do método `iniciar()`, que assume o controle do laço de repetição (`do-while`) do menu principal e despacha as chamadas para métodos especialistas de execução (`executarInclusao`, `executarListagem`, `executarPesquisa`, `executarAtualizacao`, `executarExclusao`, `executarSaida`)[cite: 23].
+  - 🖥️ **Centralização do Ciclo de Execução no `AgendaView`:** Introdução do método `iniciar()`, que assume o controle do laço de repetição (`do-while`) do menu principal e despacha as chamadas para métodos especialistas de execução (`executarInclusao`, `executarListagem`, `executarPesquisa`, `executarAtualizacao`, `executarExclusao`, `executarSaida`).
   - 🚀 **Simplificação Extrema no `Principal.java`:** O método `main` passa a atuar exclusivamente como instanciador de dependências, delegando imediatamente o controle do fluxo para `view.iniciar()`.
-  - ℹ️ **Atualização da Tela Sobre e Inicialização:** O banner inicial (`mostrarInicializacao()`) e a opção de informações do sistema (`mostrarSobre()`) foram atualizados para exibir de forma padronizada a versão **V5.1.0**, detalhando a arquitetura MVC e persistência DAO utilizada[cite: 23].
+  - ℹ️ **Atualização da Tela Sobre e Inicialização:** O banner inicial (`mostrarInicializacao()`) e a opção de informações do sistema (`mostrarSobre()`) foram atualizados para exibir de forma padronizada a versão **V5.1.0**, detalhando a arquitetura MVC e persistência DAO utilizada.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+### 🔹 v10.0.0 — *Persistência Relacional com MySQL, JDBC, Inicialização Automática e Busca Híbrida (ID/Nome)*
+> **Conceito principal:** Migração definitiva da persistência em arquivos de texto para o banco de dados relacional **MySQL** utilizando **JDBC**, com verificação/criação automática do schema e da tabela, e operações CRUD identificadas por chave primária (`id`).
 
-- **Linguagem:** Java (JDK 17+)
-- **Bibliotecas Nativas:** 
-  - `java.util.Scanner`, `java.util.List`, `java.util.ArrayList`
-  - `java.io.BufferedReader`, `java.io.File`, `java.io.FileReader`, `java.io.FileWriter`, `java.io.IOException`, `java.io.PrintWriter`
-  - `javax.swing.JOptionPane`
-- **Estruturas de Dados Utilizadas:**
-  - Listas Dinâmicas de Objetos (`List<Contato>` / `ArrayList<Contato>`)[cite: 19, 22]
-- **Conceitos de Programação:**
-  - Programação Orientada a Objetos (POO)
-  - Padrão de Arquitetura **MVC (Model-View-Controller)** com ciclo de execução encapsulado na Visão[cite: 22, 23]
-  - Padrão DAO (*Data Access Object*) para persistência isolada[cite: 20]
-  - Sobrescrita de Métodos Polimórficos (`toString`)[cite: 21]
-  - Encapsulamento Avançado e Modelagem de Domínio (`Contato`)[cite: 21]
-  - Uso de *Try-with-resources* para gestão segura de I/O de arquivos[cite: 20]
-  - Organização Modular em Pacotes Específicos (`br.edu.modelo`, `br.edu.visao`, `br.edu.controle`, `br.edu.dao`, `br.edu.principal`)[cite: 19, 20, 21, 22, 23]
-  - Interface Gráfica Nativa (`Swing`)
+A versão **10.0.0** marca a transição do sistema para um banco de dados relacional profissional (`dbAgenda`), mantendo o padrão arquitetural **MVC + DAO** e introduzindo uma nova camada dedicada à gestão de conexões e provisionamento do banco (`br.edu.conexao`).
+
+- **Novidades e Refatorações da Versão 10.0.0:**
+  - 🗄️ **Nova Camada de Conexão e Provisionamento (`br.edu.conexao`):**
+    - `Conexao.java`: Gerencia a conexão JDBC com o servidor MySQL (`jdbc:mysql://localhost:3306/dbAgenda`) utilizando `DriverManager` e o driver `mysql-connector-j`.
+    - `InicializadorBanco.java`: Consulta os metadados do MySQL (`INFORMATION_SCHEMA.SCHEMATA` e `INFORMATION_SCHEMA.TABLES`) na inicialização e solicita confirmação ao usuário para criar automaticamente o banco `dbAgenda` (`utf8mb4`) e a tabela `tbContato` caso ainda não existam.
+  - 💾 **Refatoração do `ContatoDAO.java` para SQL e JDBC:**
+    - Substituição completa da leitura/escrita de `.txt` por comandos SQL parametrizados (`PreparedStatement`) contra a tabela `tbContato` (`id`, `nome`, `cel`, `email`), prevenindo *SQL Injection*.
+    - Uso de *Text Blocks* (`"""`) e *try-with-resources* para gerenciamento automático de `Connection`, `PreparedStatement` e `ResultSet`.
+  - 🆔 **Identificação por Chave Primária e Busca Híbrida:**
+    - Inclusão do atributo `id` (`AUTO_INCREMENT`) na classe de domínio `Contato`.
+    - Novo fluxo de localização (`localizarContato()`) na `AgendaView` e no `AgendaController`, permitindo buscar, alterar e excluir contatos tanto pelo **ID exato** (`WHERE id = ?`) quanto por **nome parcial** (`WHERE nome LIKE ?`).
+  - ℹ️ **Atualização das Informações do Sistema:**
+    - Atualização do método `mostrarSobre()` na `AgendaView` exibindo a versão **V10.0.0**, arquitetura **MVC** e persistência **DAO / JDBC / MySQL**.
 
 ---
 
-## ⚙️ Como Executar o Projeto
+## 📂 Estrutura de Pacotes (v10.0.0)
 
-1. Certifique-se de ter o **JDK 17** (ou superior) instalado na sua máquina.
-2. Clone o repositório:
-   ```bash
-   git clone [https://github.com/seu-usuario/agenda-de-contatos-java.git](https://github.com/seu-usuario/agenda-de-contatos-java.git)
+```text
+src/
+└── br/edu/
+    ├── conexao/
+    │   ├── Conexao.java              # Gerenciamento de conexões JDBC com o MySQL
+    │   └── InicializadorBanco.java   # Verificação e criação automática do banco dbAgenda e tabela tbContato
+    ├── controle/
+    │   └── AgendaController.java     # Camada Controller (intermediação View <-> DAO)
+    ├── dao/
+    │   └── ContatoDAO.java           # Camada DAO (operações SQL CRUD via PreparedStatement)
+    ├── modelo/
+    │   └── Contato.java              # Camada Model (entidade de domínio com id, nome, celular, email)
+    ├── principal/
+    │   └── Principal.java            # Ponto de entrada, provisionamento do banco e injeção de dependências
+    └── visao/
+        └── AgendaView.java           # Camada View (menus, leituras e interações no console)
