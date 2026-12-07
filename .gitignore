@@ -1,6 +1,5 @@
 # Compilados e arquivos binários do Java
 *.class
-*.jar
 *.war
 *.ear
 
